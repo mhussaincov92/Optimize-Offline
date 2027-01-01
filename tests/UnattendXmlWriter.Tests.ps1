@@ -42,7 +42,7 @@ Describe 'New-OptimizeOfflineAnswerFile' {
         New-OptimizeOfflineAnswerFile -Definition $script:Definition -Path $path | Out-Null
 
         $xml = [xml](Get-Content -LiteralPath $path -Raw)
-        $ns = New-Object System.Xml.XmlNamespaceManager($xml.NameTable)
+        $ns = New-Object System.Xml.XmlNamespaceManager -ArgumentList $xml.NameTable
         $ns.AddNamespace('u', 'urn:schemas-microsoft-com:unattend')
 
         $root = $xml.SelectSingleNode('/u:unattend', $ns)
@@ -84,7 +84,7 @@ Describe 'New-OptimizeOfflineAnswerFile' {
 
         New-OptimizeOfflineAnswerFile -Definition $definition -Path $path | Out-Null
         $xml = [xml](Get-Content -LiteralPath $path -Raw)
-        $ns = New-Object System.Xml.XmlNamespaceManager($xml.NameTable)
+        $ns = New-Object System.Xml.XmlNamespaceManager -ArgumentList $xml.NameTable
         $ns.AddNamespace('u', 'urn:schemas-microsoft-com:unattend')
 
         $xml.SelectSingleNode('//u:Enabled', $ns).InnerText | Should -Be 'true'
