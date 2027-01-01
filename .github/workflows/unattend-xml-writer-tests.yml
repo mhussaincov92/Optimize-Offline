@@ -1,0 +1,41 @@
+name: Unattend XML writer tests
+
+on:
+  pull_request:
+    paths:
+      - 'Addons/UnattendXmlWriter/**'
+      - 'tests/UnattendXmlWriter.Tests.ps1'
+      - '.github/workflows/unattend-xml-writer-tests.yml'
+  push:
+    branches:
+      - master
+    paths:
+      - 'Addons/UnattendXmlWriter/**'
+      - 'tests/UnattendXmlWriter.Tests.ps1'
+      - '.github/workflows/unattend-xml-writer-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pester:
+    name: PowerShell 5.1 tests
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Pester 5
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Import-Module Pester -MinimumVersion 5.0.0 -Force
+
+      - name: Run XML writer tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Import-Module Pester -MinimumVersion 5.0.0 -Force
+          Invoke-Pester -Path ./tests/UnattendXmlWriter.Tests.ps1 -CI -Output Detailed
