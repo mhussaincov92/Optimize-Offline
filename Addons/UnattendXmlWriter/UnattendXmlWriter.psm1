@@ -30,15 +30,15 @@
 Set-StrictMode -Version 2.0
 
 $script:UnattendNamespace = 'urn:schemas-microsoft-com:unattend'
-$script:AllowedPasses = @(
-    'windowsPE',
-    'offlineServicing',
-    'generalize',
-    'specialize',
-    'auditSystem',
-    'auditUser',
-    'oobeSystem'
-)
+$script:CanonicalPasses = [ordered]@{
+    windowspe = 'windowsPE'
+    offlineservicing = 'offlineServicing'
+    generalize = 'generalize'
+    specialize = 'specialize'
+    auditsystem = 'auditSystem'
+    audituser = 'auditUser'
+    oobesystem = 'oobeSystem'
+}
 $script:AllowedArchitectures = @('amd64', 'x86', 'arm', 'arm64', 'neutral', 'wow64')
 
 function ConvertTo-OOAnswerFileData {
@@ -248,10 +248,12 @@ function New-OptimizeOfflineAnswerFile {
             throw 'Each item in Definition.Settings must be a hashtable or ordered hashtable.'
         }
 
-        $passName = (Get-OORequiredString -Map $passDefinition -Key 'Pass').ToLowerInvariant()
-        if ($script:AllowedPasses -notcontains $passName) {
+        $passName = Get-OORequiredString -Map $passDefinition -Key 'Pass'
+        $passKey = $passName.ToLowerInvariant()
+        if (!$script:CanonicalPasses.Contains($passKey)) {
             throw ('Unsupported Windows Setup configuration pass: {0}' -f $passName)
         }
+        $passName = $script:CanonicalPasses[$passKey]
 
         if (!$passDefinition.Contains('Components')) {
             throw ('The "{0}" pass must contain a Components collection.' -f $passName)
